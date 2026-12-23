@@ -1,0 +1,38 @@
+# Portainer: Stacks -> Add stack -> paste this file and set the variables from .env.example.
+name: labkeys
+
+services:
+  labkeys:
+    image: ghcr.io/lolgufdhd/labkeys:${LABKEYS_VERSION:-0.3.0}
+    restart: unless-stopped
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD is missing (at least 12 characters)}
+      RESET_2FA: ${RESET_2FA:-false}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      TZ: ${TZ:-Europe/Berlin}
+    ports:
+      # Only reachable on the host itself. Set BIND_IP=0.0.0.0 to open it in the home network.
+      - "${BIND_IP:-127.0.0.1}:${HTTP_PORT:-8080}:8080"
+    networks:
+      default: {}
+      tunnel:
+        aliases: [labkeys]
+    volumes:
+      - data:/data
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+networks:
+  # The network of the cloudflared container. Public hostname in the tunnel: http://labkeys:8080
+  tunnel:
+    external: true
+    name: ${CLOUDFLARED_NETWORK:-cloudflared}
+
+volumes:
+  data:
