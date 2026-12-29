@@ -1,4 +1,4 @@
-FROM node:24-alpine
+FROM node:26-alpine
 ENV NODE_ENV=production TZ=Europe/Berlin DATA_DIR=/data PORT=8080
 WORKDIR /app
 COPY package.json package-lock.json ./
